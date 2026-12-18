@@ -112,3 +112,14 @@ document.querySelectorAll('details').forEach(detail=>{
    motion.onfinish=()=>{detail.open=expand;motion=null};
  };
 });
+
+// Independently fade the page and language menu scrollbars.
+for (const surface of [document.documentElement, panel]) {
+  const target=surface===panel ? panel : window;
+  let timer;
+  target.addEventListener('scroll',()=>{
+    surface.classList.add('scrolling');
+    clearTimeout(timer);
+    timer=setTimeout(()=>surface.classList.remove('scrolling'),800);
+  },{passive:true});
+}
