@@ -33,7 +33,7 @@ const word=vector(letters.join('')+core,'-2 -2 416 106');
 function icon(light=false){return vector('<g fill="'+(light?'#111':'white')+'">'+raw+'</g><g color="'+(light?'white':'black')+'" transform="translate(-12 -9) scale(1.2)">'+eyes[0]+'</g>','0 0 120 120')}
 const q=s=>document.querySelector(s);
 document.querySelectorAll('.brand').forEach(el=>el.innerHTML=word);
-const data=document.documentElement.lang==="en"?[["Let Cortex choose.", "Ask a question and Cortex will pick a model for the task. You can also choose a model yourself.", "Suggest a short opening line for my presentation.", "“When was the last time you needed AI somewhere you had no signal?”"], ["Keep going offline.", "Download a model in advance and run it on your phone while flying, riding the subway or travelling through an area with poor reception.", "Shorten this note. “After we land, we will collect our bags and take the train to the city centre.”", "After landing, grab your bags and take the train downtown."], ["Say what’s on your mind.", "Ask a question out loud and hear the answer. Practice a foreign language at your own pace.", "Let’s practice ordering coffee in French.", "Bonjour ! Bienvenue au café. Qu’est-ce que vous souhaitez commander ?"]]:[['Seçimi Cortex’e bırak.','Sorunu yaz. Cortex, isteğine uygun modeli seçsin. İstersen sohbeti hangi modelle sürdüreceğine kendin karar ver.','Sunumum için kısa bir açılış cümlesi önerir misin?','“İnternetin olmadığı bir yerde yapay zekâya en çok ne zaman ihtiyaç duydunuz?”'],['Bağlantı kesilse de devam et.','Bir modeli önceden indir. Uçakta, metroda veya çekim gücünün düşük olduğu bir yerde doğrudan telefonunda çalıştır.','Bu notu kısalt. “İnişten sonra önce valizleri alacağız, sonra trenle merkeze gideceğiz.”','İnişten sonra valizleri alıp trenle merkeze geçeceğiz.'],['Aklındakini söyle.','Klavye kullanmadan soru sor, sesli yanıt al. Yabancı dil pratiği yaparken sohbeti kendi hızında sürdür.','İngilizce kahve siparişi vermeyi deneyelim.','Sure! Welcome to our café. What can I get for you today?']];
+const data=document.documentElement.lang==="en"?[["Let Cortex choose.", "Ask a question and Cortex will pick a model for the task. You can also choose a model yourself.", "Suggest a short opening line for my presentation.", "“When was the last time you needed AI somewhere you had no signal?”"], ["Keep going offline.", "Download a model before takeoff. Even in airplane mode, you can summarize your notes or draft a message.", "Shorten this note. “After we land, we will collect our bags and take the train to the city centre.”", "After landing, grab your bags and take the train downtown."], ["Say what’s on your mind.", "Ask a question out loud and hear the answer. Practice a foreign language at your own pace.", "Let’s practice ordering coffee in French.", "Bonjour ! Bienvenue au café. Qu’est-ce que vous souhaitez commander ?"]]:[['Seçimi Cortex’e bırak.','Sorunu yaz, Cortex uygun modeli seçsin. Aklında belirli bir model varsa doğrudan onu da seçebilirsin.','Sunumum için kısa bir açılış cümlesi önerir misin?','“İnternetin olmadığı bir yerde yapay zekâya en çok ne zaman ihtiyaç duydunuz?”'],['Bağlantı kesilse de devam et.','Uçağa binmeden bir model indir. Uçuş modunda bile notlarını özetleyebilir veya bir mesaj taslağı hazırlayabilirsin.','Bu notu kısalt. “İnişten sonra önce valizleri alacağız, sonra trenle merkeze gideceğiz.”','İnişten sonra valizleri alıp trenle merkeze geçeceğiz.'],['Aklındakini söyle.','Klavye kullanmadan soru sor, sesli yanıt al. Yabancı dil pratiği yaparken sohbeti kendi hızında sürdür.','İngilizce kahve siparişi vermeyi deneyelim.','Sure! Welcome to our café. What can I get for you today?']];
 const options=[[0,1,0,-10],[1,3,1,8],[0,1,3,-9],[3,0,0,12],[4,4,0,-13]];
 function init(sel,fn){const btns=[...document.querySelectorAll(sel+' button')];function select(i){btns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));fn(i)}btns.forEach((b,i)=>b.onclick=()=>select(i));select(0);return select}
 init('.tabs',i=>{const [h,d,a,b]=data[i];q('#head').textContent=h;q('#desc').textContent=d;q('#sample').innerHTML='<div class=example><div class=question>'+a+'</div><div class=answer>'+icon()+b+'</div></div>'});
@@ -41,11 +41,74 @@ let idx=0;
 const change=init('.choices',i=>{idx=i;const [e,m,g,a]=options[i];q('#friend').innerHTML=avatar({b:0,e,m,g,a});q('#character').innerHTML=avatar({b:0,e,m,g,a},true)});
 q('#friend').onclick=()=>change((idx+1)%5);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.addEventListener('pointermove',ev=>{q('#friend svg>g>g').style.translate=((ev.clientX/innerWidth-.5)*10)+'px '+((ev.clientY/innerHeight-.5)*8)+'px'});
-function menu(on){q('nav').classList.toggle('open',on);q('#menu').setAttribute('aria-expanded',on)}
-q('#menu').onclick=()=>menu(!q('nav').classList.contains('open'));q('nav').onclick=()=>menu(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-
-q('#language').addEventListener('change',e=>{
- const lang=e.target.value;
- try{localStorage.setItem('lang',lang)}catch{}
- location.assign('/'+lang+'/');
+const trigger=q('#langBtn'),panel=q('#languages'),toggle=q('#menu'),nav=q('nav');
+function language(open){
+  panel.hidden=!open;
+  trigger.setAttribute('aria-expanded',String(open));
+  if(open) menu(false);
+}
+function menu(open){
+  nav.classList.toggle('open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+  if(open) language(false);
+}
+trigger.onclick=()=>language(panel.hidden);
+toggle.onclick=()=>menu(!nav.classList.contains('open'));
+nav.onclick=()=>menu(false);
+panel.onclick=e=>{
+  const link=e.target.closest('a');
+  if(link)try{localStorage.setItem('lang',link.hreflang)}catch{}
+};
+trigger.onkeydown=e=>{
+  if(e.key==='ArrowDown'){
+    e.preventDefault();language(true);
+    panel.querySelector('[aria-current]').focus();
+  }
+};
+panel.onkeydown=e=>{
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const links=[...panel.children],i=links.indexOf(document.activeElement);
+  links[e.key==='Home'?0:e.key==='End'?links.length-1:(i+(e.key==='ArrowUp'?-1:1)+links.length)%links.length].focus();
+};
+for(const type of ['click','focusin'])document.addEventListener(type,e=>{
+  if(!e.target.closest('.language'))language(false);
+  if(!e.target.closest('nav,#menu'))menu(false);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!panel.hidden){language(false);trigger.focus()}
+  if(nav.classList.contains('open')){menu(false);toggle.focus()}
+});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const header=q('header');
+function compact(){header.classList.toggle('past',scrollY>32)}
+compact();window.addEventListener('scroll',compact,{passive:true});
+if(!reduced.matches && 'IntersectionObserver' in window){
+ const observer=new IntersectionObserver(items=>{
+   for(const item of items)if(item.isIntersecting){
+     item.target.classList.add('seen'); observer.unobserve(item.target);
+   }
+ },{rootMargin:'0px 0px -5% 0px'});
+ document.querySelectorAll('.split>div,.light .wrap>*,.faq>*,.download>*').forEach(el=>{
+   el.classList.add('reveal');
+   el.style.setProperty('--lag',Math.min([...el.parentElement.children].indexOf(el)*60,180)+'ms');
+   observer.observe(el);
+ });
+}
+document.querySelectorAll('details').forEach(detail=>{
+ const summary=detail.querySelector('summary'),reply=document.createElement('div');
+ reply.className='reply';reply.append(detail.querySelector('p'));detail.append(reply);
+ let motion;
+ summary.onclick=e=>{
+   if(reduced.matches||!reply.animate)return;
+   e.preventDefault();
+   const expand=motion?motion.closing:!detail.open;
+   const from=detail.open?reply.getBoundingClientRect().height:0;
+   if(motion)motion.cancel();
+   detail.open=true;
+   motion=reply.animate([{height:from+'px',opacity:from?1:0},{height:expand?reply.scrollHeight+'px':'0px',opacity:expand?1:0}],{duration:340,easing:'cubic-bezier(.22,.8,.2,1)'});
+   motion.closing=!expand;
+   motion.onfinish=()=>{detail.open=expand;motion=null};
+ };
 });
